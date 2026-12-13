@@ -8,7 +8,7 @@ LIGHT = dict(navy="#15233E", red="#A13A2C", paper="#FDF8EE", peach="#EBD5BF", ta
 # reversed for navy backgrounds: outline turns cream, pages become a lifted navy
 DARK = dict(navy="#FDF8EE", red="#C0493B", paper="#1D3157", peach="#2D4776", tan="#C9B396")
 
-_w, _h, LAYERS = R.build("../source/mitten-book-ai-ref.jpg", (349, 279, 688, 546))
+_w, _h, LAYERS = R.build("../source/mitten-book-ai-ref-large.jpg", R.CROP_L)
 ICON_W, ICON_H = _w, _h
 
 
