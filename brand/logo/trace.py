@@ -74,8 +74,8 @@ def classify(rgb, mode, holes=(), bgwhite=False):
         keep[1:] = sizes >= n
         return keep[lab]
 
-    navy = despeck(navy, 25)
-    red = despeck(red, 12 if mode == "line" else (45 if mode == "book" else 25))
+    navy = despeck(navy, 60 if mode == "book" else 25)
+    red = despeck(red, 12 if mode == "line" else (90 if mode == "book" else 25))
     peach = despeck(peach, 120)
 
     # paper = everything else; the part touching the border is background (transparent)
