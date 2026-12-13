@@ -32,7 +32,7 @@ PALETTES = {
 UP = 4  # upscale factor for smooth masks
 
 
-def classify(rgb, mode, holes=()):
+def classify(rgb, mode, holes=(), bgwhite=False):
     """return dict of boolean masks: navy, red, peach, paper_inside (bg removed)."""
     f = rgb.astype(np.float32)
     r, g, b = f[..., 0], f[..., 1], f[..., 2]
@@ -41,7 +41,7 @@ def classify(rgb, mode, holes=()):
     d = np.sqrt(((f - paper) ** 2).sum(-1))
 
     lum = 0.3 * r + 0.59 * g + 0.11 * b
-    navy = (d > 110) & (((r - b) < 22) | (lum < 115))   # dark brown cuff stripes count as navy
+    navy = (d > 110) & (((r - b) < 22) | ((lum < 115) & ((r - g) < 45)))   # dark brown cuff stripes count as navy
     red = (d > 80) & ((r - b) >= 22) & ((r - g) > 35) & ~navy
     if mode == "book":
         red = (d > 62) & ((r - b) >= 22) & ((r - g) > 28) & ~navy
@@ -80,9 +80,17 @@ def classify(rgb, mode, holes=()):
 
     # paper = everything else; the part touching the border is background (transparent)
     paper = ~(navy | red | peach)
+    if bgwhite:
+        # cream shapes that touch a pure-white background (no outline): white = bg by its blue channel
+        white = b > 244
+        white = ndi.binary_closing(white, iterations=1) | white
+        paper &= ~white
     # bg flood: paper-class pixels connected to the border
     lab, k = ndi.label(paper)
-    border = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
+    if bgwhite:
+        border = set()
+    else:
+      border = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
     bg = np.isin(lab, list(border))
     # enclosed 'air' (inside the string loop etc.) that is really background
     for (hx, hy) in holes:
@@ -129,12 +137,12 @@ def grow(mask, px):
     return cv2.dilate(mask.astype(np.uint8), k).astype(bool)
 
 
-def to_path(mask, alphamax=1.1, opttol=0.35, turd=6):
+def to_path(mask, alphamax=1.1, opttol=0.6, turd=6):
     bm = potrace.Bitmap(~mask)
     plist = bm.trace(turdsize=turd, turnpolicy=potrace.POTRACE_TURNPOLICY_MINORITY,
                      alphamax=alphamax, opticurve=True, opttolerance=opttol)
     d = []
-    f = lambda p: "%.2f %.2f" % (p.x / UP, p.y / UP)
+    f = lambda p: "%.1f %.1f" % (p.x / UP, p.y / UP)
     for curve in plist:
         d.append("M" + f(curve.start_point))
         for seg in curve.segments:
@@ -146,12 +154,12 @@ def to_path(mask, alphamax=1.1, opttol=0.35, turd=6):
     return " ".join(d)
 
 
-def build(src, crop, mode, palette, holes=()):
+def build(src, crop, mode, palette, holes=(), bgwhite=False, return_cls=False):
     im = Image.open(src).convert("RGB")
     x0, y0, x1, y1 = crop
     rgb = np.array(im)[y0:y1, x0:x1]
     h, w = rgb.shape[:2]
-    cls = classify(rgb, mode, holes)
+    cls = classify(rgb, mode, holes, bgwhite)
     sig = 1.6 if mode != "line" else 1.2
     layers = []
     # bottom -> top ; small overlaps hide seams
@@ -165,6 +173,8 @@ def build(src, crop, mode, palette, holes=()):
         big = smooth_up(m, sig)
         big = grow(big, gr)
         layers.append((name, to_path(big)))
+    if return_cls:
+        return w, h, layers, cls
     return w, h, layers
 
 
