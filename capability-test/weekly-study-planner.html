@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Little Maple — Weekly Study Planner (capability test)</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  :root {
+    --navy: #1F3049;
+    --rust: #B4573F;
+    --cream: #FDF9EF;
+    --paper: #FFFDF8;
+    --peach: #F1DFCA;
+    --blush: #F4DCD2;
+    --sage: #8FA383;
+    --sage-lt: #E3EADB;
+    --mustard: #D9A441;
+    --line: #D8C9B4;
+    --ink: #3A3F4B;
+    --brown: #5A3A2A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body {
+    background: var(--cream);
+    font-family: 'Nunito', sans-serif;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page { position: relative; width: 210mm; height: 297mm; overflow: hidden; }
+  .frame {
+    position: absolute; inset: 5mm; border: 0.35mm solid var(--navy);
+    border-radius: 5mm; pointer-events: none;
+  }
+  .frame::after {
+    content: ""; position: absolute; inset: 1.2mm; border: 0.25mm dashed var(--rust);
+    border-radius: 4mm; opacity: .55;
+  }
+  .abs { position: absolute; }
+
+  /* ---------- header ---------- */
+  .brandmark { left: 79mm; top: 9mm; width: 52mm; text-align: center; }
+  .brandmark svg { width: 30mm; height: 15mm; display: block; margin: 0 auto; }
+  .brandmark .wm { font-family: 'Lora', serif; font-weight: 700; color: var(--navy); font-size: 9pt; letter-spacing: .02em; line-height: 1; margin-top: .6mm; }
+  .brandmark .co { font-family: 'Jost', sans-serif; font-weight: 500; color: var(--rust); font-size: 5pt; letter-spacing: .38em; margin-top: .8mm; }
+  .title { left: 50mm; top: 31mm; width: 110mm; text-align: center; }
+  .title h1 { font-family: 'Lora', serif; font-weight: 700; color: var(--navy); font-size: 25pt; line-height: 1; letter-spacing: .005em; }
+  .title h1 em { font-style: italic; font-weight: 500; color: var(--rust); }
+  .ribbon { left: 66mm; top: 44.5mm; width: 78mm; height: 7mm; }
+  .ribbon svg { width: 100%; height: 100%; display: block; }
+  .ribbon span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: 'Lora', serif; font-style: italic; font-weight: 500; font-size: 9.5pt; color: var(--cream); padding-bottom: .4mm; }
+  .thai { left: 50mm; top: 53mm; width: 110mm; text-align: center; font-family: 'Mitr', sans-serif; font-weight: 400; font-size: 7.5pt; color: var(--navy); letter-spacing: .02em; }
+  .thai b { font-weight: 500; color: var(--rust); }
+
+  .weekbox { left: 160mm; top: 12mm; width: 38mm; }
+  .weekbox .lbl { font-family: 'Jost'; font-weight: 600; font-size: 6.5pt; letter-spacing: .22em; color: var(--navy); }
+  .weekbox .ln { border-bottom: .3mm dotted var(--navy); height: 5mm; margin-bottom: 1.6mm; }
+
+  /* ---------- cards ---------- */
+  .card {
+    position: absolute; background: var(--paper); border: .35mm solid var(--navy);
+    border-radius: 3.2mm; padding: 2.6mm 3mm 2.4mm;
+  }
+  .card.alt { border-color: var(--rust); }
+  .card h2 {
+    display: flex; align-items: center; gap: 1.6mm; justify-content: center;
+    font-family: 'Jost', sans-serif; font-weight: 600; font-size: 7.6pt; letter-spacing: .2em;
+    color: var(--navy); text-transform: uppercase; line-height: 1; margin-bottom: 2.2mm;
+  }
+  .card.alt h2 { color: var(--rust); }
+  .card h2 svg { width: 3.6mm; height: 3.6mm; flex: none; }
+  .hint { font-family: 'Caveat', cursive; font-weight: 500; font-size: 10pt; color: var(--rust); line-height: 1; }
+  .ln { border-bottom: .28mm dotted var(--line); }
+  .sub { font-family: 'Jost'; font-weight: 500; font-size: 5.6pt; letter-spacing: .16em; color: #8A8F99; text-transform: uppercase; }
+
+  /* priorities */
+  .prio { display: grid; grid-template-columns: 5mm 1fr; align-items: end; row-gap: 2.6mm; column-gap: 1.8mm; }
+  .num { width: 5mm; height: 5mm; border-radius: 50%; background: var(--rust); color: var(--cream);
+    font-family: 'Lora'; font-weight: 700; font-size: 7pt; display: flex; align-items: center; justify-content: center; }
+  .num.n2 { background: var(--mustard); } .num.n3 { background: var(--sage); }
+  .prio .ln { height: 5mm; }
+
+  /* goals */
+  .goals { display: grid; grid-template-columns: 3.2mm 1fr; row-gap: 2.05mm; column-gap: 1.8mm; align-items: end; }
+  .goals svg { width: 3.2mm; height: 3.2mm; margin-bottom: .6mm; }
+  .goals .ln { height: 4.2mm; }
+
+  /* study hours */
+  .hours { display: grid; grid-template-columns: 3mm repeat(7, 1fr); gap: .55mm; align-items: center; }
+  .hours .y { font-family: 'Jost'; font-size: 5.4pt; color: #8A8F99; text-align: right; padding-right: .5mm; }
+  .hours .sq { height: 4.1mm; border: .25mm solid var(--line); border-radius: .8mm; background: #FFFEFB; }
+  .hours .d { font-family: 'Jost'; font-weight: 600; font-size: 5.8pt; color: var(--navy); text-align: center; letter-spacing: .05em; }
+
+  /* schedule table */
+  table.sched { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed;
+    border: .3mm solid var(--navy); border-radius: 2mm; overflow: hidden; }
+  .sched th { background: var(--navy); color: var(--cream); font-family: 'Jost'; font-weight: 600; font-size: 6.2pt;
+    letter-spacing: .14em; height: 6mm; border-left: .25mm solid rgba(253,249,239,.25); }
+  .sched th:first-child { border-left: none; width: 12mm; }
+  .sched th.we { background: var(--rust); }
+  .sched td { height: 8.5mm; border-top: .25mm solid var(--line); border-left: .25mm solid var(--line); }
+  .sched td:first-child { border-left: none; font-family: 'Jost'; font-weight: 500; font-size: 6.4pt; color: var(--navy);
+    text-align: center; background: #F7EFE2; }
+  .sched tr:nth-child(even) td:not(:first-child) { background: #FFFBF3; }
+  .sched tr.brk td { background: var(--blush) !important; height: 6mm; }
+  .sched tr.brk td.span { text-align: center; font-family: 'Caveat'; font-weight: 700; font-size: 11pt; color: var(--rust); }
+  .sched tr.brk td.span svg { width: 3.4mm; height: 3.4mm; vertical-align: -.6mm; margin: 0 1.5mm; }
+
+  /* tasks */
+  .tasks { display: grid; grid-template-columns: 3.4mm 1fr 12mm 5mm; column-gap: 1.6mm; row-gap: 0; align-items: end; }
+  .tasks .hd { font-family: 'Jost'; font-weight: 600; font-size: 5.4pt; letter-spacing: .14em; color: #8A8F99; text-align: center; padding-bottom: 1mm; }
+  .tasks .hd.l { text-align: left; }
+  .tasks .cb { width: 3.4mm; height: 3.4mm; border: .3mm solid var(--rust); border-radius: .8mm; margin-bottom: 1.1mm; }
+  .tasks .ln { height: 6.75mm; }
+  .tasks .st { display: flex; gap: .4mm; justify-content: center; margin-bottom: 1.1mm; }
+  .tasks .st svg { width: 3.4mm; height: 3.4mm; }
+  .tasks .dn { width: 3.6mm; height: 3.6mm; border: .3mm solid var(--sage); border-radius: 50%; margin: 0 auto 1mm; }
+
+  /* habits */
+  .habits { display: grid; grid-template-columns: 19mm repeat(7, 1fr); row-gap: 1.25mm; align-items: center; }
+  .habits .d { font-family: 'Jost'; font-weight: 600; font-size: 5.6pt; color: var(--navy); text-align: center; }
+  .habits .h { font-size: 6.6pt; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .habits .c { width: 3.5mm; height: 3.5mm; border: .28mm solid var(--line); border-radius: 50%; margin: 0 auto; background: #FFFEFB; }
+
+  /* focus leaves */
+  .leaves { display: grid; grid-template-columns: repeat(5, 1fr); row-gap: 1.2mm; justify-items: center; }
+  .leaves div { text-align: center; }
+  .leaves svg { width: 7mm; height: 7mm; display: block; margin: 0 auto -.4mm; }
+  .leaves span { font-family: 'Jost'; font-size: 5.4pt; color: #8A8F99; }
+
+  /* mood */
+  .mood { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: .8mm; }
+  .mood svg { width: 6.6mm; height: 6.6mm; }
+  .mood .d { font-family: 'Jost'; font-weight: 600; font-size: 5.6pt; color: var(--navy); }
+
+  .lines .ln { height: 5.6mm; }
+  .dotgrid { background-image: radial-gradient(circle, #CDBEA8 .28mm, transparent .32mm); background-size: 4mm 4mm; background-position: 1mm 1mm; border-radius: 1.6mm; }
+
+  .footer { left: 10mm; top: 279.6mm; width: 190mm; height: 6.6mm; }
+  .footer svg { width: 100%; height: 100%; display: block; }
+  .footer span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: 'Lora'; font-style: italic; font-weight: 500; font-size: 9.5pt; color: var(--cream); letter-spacing: .03em; padding-bottom: .4mm; }
+  .sig { left: 0; width: 210mm; top: 286.9mm; text-align: center; font-family: 'Lora'; font-weight: 600; font-size: 6pt; color: var(--navy); letter-spacing: .06em; }
+  .sig i { color: var(--rust); font-style: normal; margin: 0 2mm; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- maple leaf, 100x100 -->
+    <symbol id="leaf" viewBox="0 0 100 100">
+      <path d="M50 4 L58 20 L66 16 L63 36 L78 24 L82 32 L94 30 L88 44 L96 48 L74 62 L77 70 L54 66 L52 92 L48 92 L46 66 L23 70 L26 62 L4 48 L12 44 L6 30 L18 32 L22 24 L37 36 L34 16 L42 20 Z"
+            fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="leaf-o" viewBox="0 0 100 100">
+      <path d="M50 6 L58 21 L66 17 L63 37 L78 25 L82 33 L93 31 L87 45 L95 49 L74 62 L77 70 L54 66 L50 92 L46 66 L23 70 L26 62 L5 49 L13 45 L7 31 L18 33 L22 25 L37 37 L34 17 L42 21 Z"
+            fill="#FFFEFB" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M50 88 L50 34 M50 60 L33 46 M50 60 L67 46" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 20.5C5.5 16 2.5 12.6 2.5 8.7 2.5 5.9 4.7 3.8 7.3 3.8c1.9 0 3.6 1.1 4.7 2.8 1.1-1.7 2.8-2.8 4.7-2.8 2.6 0 4.8 2.1 4.8 4.9 0 3.9-3 7.3-9.5 11.8z" fill="currentColor"/>
+    </symbol>
+    <symbol id="clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="mug" viewBox="0 0 24 24">
+      <path d="M4 9h12v6.5a4.5 4.5 0 0 1-4.5 4.5h-3A4.5 4.5 0 0 1 4 15.5z" fill="currentColor"/>
+      <path d="M16 11h1.6a2.4 2.4 0 0 1 0 4.8H16" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 3.5c-1 1.2 1 2 0 3.3M12 3.5c-1 1.2 1 2 0 3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="check" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M7.5 12.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24">
+      <path d="M12 6.5C9.5 4.8 6 4.5 2.8 5.2v13c3.2-.7 6.7-.4 9.2 1.3 2.5-1.7 6-2 9.2-1.3v-13C18 4.5 14.5 4.8 12 6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M12 6.5v13" stroke="currentColor" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="pencil" viewBox="0 0 24 24">
+      <path d="M4 20l1.2-4.6L16.5 4.1a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M14.5 6.1l3.4 3.4" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="smile" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="9" cy="10" r="1.1" fill="currentColor"/><circle cx="15" cy="10" r="1.1" fill="currentColor"/>
+      <path d="M8.3 14.2c2 2 5.4 2 7.4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="face" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="#FFFEFB" stroke="#C9B9A3" stroke-width="1.3"/>
+      <circle cx="8.6" cy="10.6" r=".9" fill="#C9B9A3"/><circle cx="15.4" cy="10.6" r=".9" fill="#C9B9A3"/>
+      <ellipse cx="6.8" cy="14" rx="1.5" ry=".9" fill="#F4DCD2"/><ellipse cx="17.2" cy="14" rx="1.5" ry=".9" fill="#F4DCD2"/>
+    </symbol>
+    <symbol id="sparkle" viewBox="0 0 24 24">
+      <path d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5C11.3 16.9 7.1 12.7 1.5 12 7.1 11.3 11.3 7.1 12 1.5z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <div class="frame"></div>
+
+  <!-- ===== Mascot: giraffe reading (hand-built SVG — the weakest-skill test) ===== -->
+  <svg class="abs" style="left:9mm; top:10mm; width:44mm; height:48mm" viewBox="0 0 120 131">
+    <defs>
+      <clipPath id="neckClip"><path d="M47 52 C46 70 44 86 42 100 L80 100 C77 86 75 70 74 52 Z"/></clipPath>
+      <clipPath id="bodyClip"><ellipse cx="61" cy="108" rx="33" ry="19"/></clipPath>
+    </defs>
+    <!-- ground shadow -->
+    <ellipse cx="62" cy="126" rx="44" ry="3.6" fill="#E9DCC8"/>
+    <!-- tail -->
+    <path d="M92 110 C99 108 100 103 98 99" fill="none" stroke="#5A3A2A" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M96.5 100 c-2-3.5 .5-6.5 3.5-5.5 2 1 1 4.5-1 6z" fill="#7A4A30" stroke="#5A3A2A" stroke-width="1.2"/>
+    <!-- body -->
+    <ellipse cx="61" cy="108" rx="33" ry="19" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.8"/>
+    <g clip-path="url(#bodyClip)" fill="#DE9550">
+      <path d="M33 104 c3-5 10-5 11 0 1 5-6 8-10 6-2-1-2-4-1-6z"/>
+      <path d="M78 97 c4-3 10 0 9 5-1 4-7 5-10 2-2-2-1-5 1-7z"/>
+      <path d="M86 112 c3-2 7 0 7 3 0 4-5 5-7 3-1-2-1-4 0-6z"/>
+      <path d="M38 117 c3-2 8-1 8 3 0 3-5 4-7 2-2-1-2-3-1-5z"/>
+    </g>
+    <!-- back legs / feet -->
+    <ellipse cx="40" cy="123" rx="9" ry="4.6" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.6"/>
+    <ellipse cx="84" cy="123" rx="9" ry="4.6" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.6"/>
+    <path d="M33 123.5 h6 M78 123.5 h6" stroke="#7A4A30" stroke-width="3" stroke-linecap="round"/>
+    <!-- neck -->
+    <path d="M47 52 C46 70 44 86 42 100 L80 100 C77 86 75 70 74 52 Z" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.8" stroke-linejoin="round"/>
+    <g clip-path="url(#neckClip)" fill="#DE9550">
+      <path d="M48 74 c3-4 9-3 9 1 0 4-5 6-8 4-2-1-2-3-1-5z"/>
+      <path d="M64 82 c3-3 9-2 9 2 0 4-6 5-8 3-2-1-2-3-1-5z"/>
+      <path d="M62 64 c2-2 6-1 6 2 0 3-4 4-6 2-1-1-1-3 0-4z"/>
+      <path d="M45 90 c3-2 7-1 7 2 0 3-4 4-6 3-2-1-2-3-1-5z"/>
+    </g>
+    <!-- mane -->
+    <path d="M74 54 c3 2 2 5 4 7 -2 2 -1 5 1 7 -2 2-1 5 1 7" fill="none" stroke="#7A4A30" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- scarf -->
+    <path d="M44.5 66 C54 71 67 71 76.5 66 L77.5 73 C67 78 54 78 43.5 73 Z" fill="#B4573F" stroke="#5A3A2A" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M48 69.5 l0 5 M53 71 l0 5 M58 71.6 l0 5 M63 71.6 l0 5 M68 71 l0 5 M73 69.5 l0 5" stroke="#E7A08C" stroke-width="1.1"/>
+    <path d="M70 73 L74 90 L80 88 L76 72 Z" fill="#B4573F" stroke="#5A3A2A" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M73.5 88.6 l-.6 3 M76 88 l-.2 3 M78.6 87.4 l.4 3" stroke="#B4573F" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- ossicones -->
+    <path d="M49 27 L46 13 M71 27 L74 13" stroke="#5A3A2A" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M49 27 L46 13 M71 27 L74 13" stroke="#F2C27B" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="45.6" cy="11.5" r="4" fill="#7A4A30" stroke="#5A3A2A" stroke-width="1.4"/>
+    <circle cx="74.4" cy="11.5" r="4" fill="#7A4A30" stroke="#5A3A2A" stroke-width="1.4"/>
+    <!-- ears -->
+    <path d="M38 33 C28 28 22 32 24 36 C27 40 34 39 39 37 Z" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M82 33 C92 28 98 32 96 36 C93 40 86 39 81 37 Z" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M37 34.5 C31 32 27 33 27.5 35.4 C29 37 33 36.8 36.5 36" fill="#F4C3B2"/>
+    <path d="M83 34.5 C89 32 93 33 92.5 35.4 C91 37 87 36.8 83.5 36" fill="#F4C3B2"/>
+    <!-- head -->
+    <path d="M60 21 C76 21 85 30 85 42 C85 52 80 58 74 60 L46 60 C40 58 35 52 35 42 C35 30 44 21 60 21 Z" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.8"/>
+    <path d="M53 27 c3-2 7-1 7 2 0 3-4 4-6 3-2-1-2-3-1-5z" fill="#DE9550"/>
+    <!-- muzzle -->
+    <ellipse cx="60" cy="53" rx="17.5" ry="10.5" fill="#F8DDB2" stroke="#5A3A2A" stroke-width="1.6"/>
+    <ellipse cx="54.5" cy="51" rx="1.4" ry="1.9" fill="#5A3A2A"/>
+    <ellipse cx="65.5" cy="51" rx="1.4" ry="1.9" fill="#5A3A2A"/>
+    <path d="M56 57 C58.5 59.4 61.5 59.4 64 57" fill="none" stroke="#5A3A2A" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- eyes (closed, content) + cheeks -->
+    <path d="M45 39.5 C47 42 51 42 53 39.5" fill="none" stroke="#3A2A20" stroke-width="2" stroke-linecap="round"/>
+    <path d="M67 39.5 C69 42 73 42 75 39.5" fill="none" stroke="#3A2A20" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="42.5" cy="47" rx="4" ry="2.4" fill="#EE9C8C" opacity=".75"/>
+    <ellipse cx="77.5" cy="47" rx="4" ry="2.4" fill="#EE9C8C" opacity=".75"/>
+    <!-- open book held in front -->
+    <path d="M61 104 C52 98 40 97 31 100 L33 114 C42 111 52 112 61 117 Z" fill="#FFFDF8" stroke="#1F3049" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M61 104 C70 98 82 97 91 100 L89 114 C80 111 70 112 61 117 Z" fill="#FFFDF8" stroke="#1F3049" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M30 101 L28.5 115.5 C40 112.5 51 113.5 61 119 C71 113.5 82 112.5 93.5 115.5 L92 101" fill="none" stroke="#1F3049" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M38 104 C44 103 50 104 55 106.5 M38 108 C44 107 50 108 55 110.5 M67 106.5 C72 104 78 103 84 104 M67 110.5 C72 108 78 107 84 108" fill="none" stroke="#C9B9A3" stroke-width="1"/>
+    <!-- hooves holding book -->
+    <ellipse cx="33" cy="106" rx="5" ry="4" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.5"/>
+    <ellipse cx="89" cy="106" rx="5" ry="4" fill="#F2C27B" stroke="#5A3A2A" stroke-width="1.5"/>
+    <!-- little maple leaf floating -->
+    <use href="#leaf" x="96" y="40" width="13" height="13" style="color:#B4573F" transform="rotate(18 102 46)"/>
+    <use href="#sparkle" x="16" y="56" width="7" height="7" style="color:#D9A441"/>
+    <use href="#sparkle" x="100" y="22" width="5" height="5" style="color:#1F3049"/>
+  </svg>
+
+  <!-- ===== brand mark (vector redraw of the logo) ===== -->
+  <div class="abs brandmark">
+    <svg viewBox="0 0 200 100">
+      <path d="M150 18 C162 14 170 22 166 32 C163 40 152 44 144 50" fill="none" stroke="#1F3049" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+      <use href="#leaf" x="160" y="30" width="16" height="16" style="color:#B4573F" transform="rotate(-14 168 38)"/>
+      <use href="#sparkle" x="58" y="36" width="9" height="9" style="color:#1F3049"/>
+      <use href="#sparkle" x="138" y="58" width="8" height="8" style="color:#1F3049"/>
+      <!-- leaf outline growing from spine -->
+      <g transform="translate(70 8) scale(.6)" style="color:#B4573F">
+        <path d="M50 6 L58 21 L66 17 L63 37 L78 25 L82 33 L93 31 L87 45 L95 49 L74 62 L77 70 L54 66 L50 92 L46 66 L23 70 L26 62 L5 49 L13 45 L7 31 L18 33 L22 25 L37 37 L34 17 L42 21 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M50 120 C50 100 52 80 50 40 M50 70 L37 50 M50 62 L63 46" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <!-- open book -->
+      <path d="M100 86 C88 72 66 66 44 70 L38 80 C60 76 84 78 100 90 Z" fill="#F1DFCA" stroke="#1F3049" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M100 86 C112 72 134 66 156 70 L162 80 C140 76 116 78 100 90 Z" fill="#F1DFCA" stroke="#1F3049" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M14 96 C40 82 72 80 96 92 C98 94 102 94 104 92 C128 80 160 82 186 96" fill="none" stroke="#1F3049" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>
+    <div class="wm">Little Maple</div>
+    <div class="co">PAPER CO.</div>
+  </div>
+
+  <div class="abs title"><h1>Weekly <em>Study</em> Planner</h1></div>
+  <div class="abs ribbon">
+    <svg viewBox="0 0 300 28" preserveAspectRatio="none">
+      <path d="M0 2 H300 L290 14 L300 26 H0 L10 14 Z" fill="#B4573F"/>
+      <path d="M14 5 H286 M14 23 H286" stroke="#FDF9EF" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>
+    </svg>
+    <span>plan a better you</span>
+  </div>
+  <div class="abs thai">วางแผนทีละนิด <b>·</b> อ่านทีละหน้า <b>·</b> เติบโตทีละก้าว</div>
+
+  <!-- week box + props, top right -->
+  <div class="abs weekbox">
+    <div class="lbl">WEEK OF</div><div class="ln"></div>
+    <div class="lbl">TERM / SEMESTER</div><div class="ln"></div>
+  </div>
+  <!-- props: books + mug + plant -->
+  <svg class="abs" style="left:160mm; top:32mm; width:40mm; height:24mm" viewBox="0 0 110 66">
+    <ellipse cx="55" cy="63" rx="52" ry="2.6" fill="#E9DCC8"/>
+    <!-- plant -->
+    <path d="M14 40 C10 28 14 20 20 16 M20 40 C22 28 30 22 36 22 M17 40 C14 32 6 28 2 30" fill="none" stroke="#6E8A63" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M20 16 c-6-1-8 5-4 8 4-1 6-4 4-8z M36 22 c-2-5-9-3-8 2 4 2 7 1 8-2z M2 30 c0 5 6 7 9 3-2-4-6-5-9-3z M12 26 c-6 0-7 6-2 8 3-2 4-5 2-8z M27 25 c-1-5-8-5-8 0 3 3 6 3 8 0z" fill="#8FA383" stroke="#5E7A55" stroke-width="1"/>
+    <path d="M8 40 H30 L27 62 H11 Z" fill="#B4573F" stroke="#5A3A2A" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M7 40 H31 V45 H7 Z" fill="#C9694F" stroke="#5A3A2A" stroke-width="1.4"/>
+    <!-- books -->
+    <rect x="38" y="52" width="46" height="9" rx="1.6" fill="#1F3049" stroke="#16233A" stroke-width="1.2"/>
+    <rect x="42" y="54.6" width="38" height="1.2" fill="#D9A441"/>
+    <rect x="41" y="43" width="40" height="9" rx="1.6" fill="#8FA383" stroke="#5E7A55" stroke-width="1.2"/>
+    <rect x="45" y="46.6" width="20" height="1.2" fill="#FDF9EF"/>
+    <rect x="36" y="34" width="44" height="9" rx="1.6" fill="#B4573F" stroke="#8E3F2C" stroke-width="1.2"/>
+    <rect x="40" y="37.6" width="14" height="1.2" fill="#FDF9EF"/>
+    <!-- mug on books -->
+    <path d="M56 16 H74 V28 a5 5 0 0 1 -5 5 H61 a5 5 0 0 1 -5 -5 Z" fill="#FDF9EF" stroke="#1F3049" stroke-width="1.5"/>
+    <path d="M74 19 h3 a4 4 0 0 1 0 8 h-3" fill="none" stroke="#1F3049" stroke-width="1.5"/>
+    <use href="#leaf" x="60" y="19" width="10" height="10" style="color:#B4573F"/>
+    <path d="M61 12 c-2-3 2-4 0-8 M66 12 c-2-3 2-4 0-8 M71 12 c-2-3 2-4 0-8" fill="none" stroke="#C9B9A3" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- pencil -->
+    <g transform="rotate(-62 96 50)">
+      <rect x="88" y="47" width="22" height="4.6" fill="#D9A441" stroke="#5A3A2A" stroke-width="1"/>
+      <path d="M110 47 L116 49.3 L110 51.6 Z" fill="#F1DFCA" stroke="#5A3A2A" stroke-width="1" stroke-linejoin="round"/>
+      <rect x="85" y="47" width="3.4" height="4.6" fill="#F4C3B2" stroke="#5A3A2A" stroke-width="1"/>
+    </g>
+  </svg>
+
+  <!-- ===== ROW 1 ===== -->
+  <div class="card" style="left:9mm; top:61mm; width:62mm; height:44mm;">
+    <h2><svg style="color:var(--rust)"><use href="#leaf"/></svg>Top 3 Priorities</h2>
+    <div class="prio">
+      <div class="num">1</div><div class="ln"></div>
+      <div class="num n2">2</div><div class="ln"></div>
+      <div class="num n3">3</div><div class="ln"></div>
+    </div>
+    <div class="hint" style="margin-top:2.2mm; text-align:right;">do these first <svg style="width:2.6mm;height:2.6mm;color:var(--rust);vertical-align:-.2mm"><use href="#heart"/></svg></div>
+  </div>
+
+  <div class="card alt" style="left:74mm; top:61mm; width:62mm; height:44mm;">
+    <h2><svg style="color:var(--rust)"><use href="#heart"/></svg>Study Goals</h2>
+    <div class="goals">
+      <svg style="color:var(--rust)"><use href="#heart"/></svg><div class="ln"></div>
+      <svg style="color:var(--mustard)"><use href="#heart"/></svg><div class="ln"></div>
+      <svg style="color:var(--sage)"><use href="#heart"/></svg><div class="ln"></div>
+      <svg style="color:var(--rust)"><use href="#heart"/></svg><div class="ln"></div>
+      <svg style="color:var(--mustard)"><use href="#heart"/></svg><div class="ln"></div>
+    </div>
+  </div>
+
+  <div class="card" style="left:139mm; top:61mm; width:62mm; height:44mm;">
+    <h2><svg style="color:var(--navy)"><use href="#clock"/></svg>Study Hours</h2>
+    <div class="hours">
+      <div class="y">6</div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="y">5</div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="y">4</div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="y">3</div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="y">2</div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="y">1</div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div></div><div class="d">M</div><div class="d">T</div><div class="d">W</div><div class="d">T</div><div class="d">F</div><div class="d">S</div><div class="d">S</div>
+    </div>
+  </div>
+
+  <!-- ===== ROW 2 ===== -->
+  <div class="card" style="left:9mm; top:109mm; width:122mm; height:85mm;">
+    <h2><svg style="color:var(--rust)"><use href="#book"/></svg>Weekly Study Schedule</h2>
+    <table class="sched">
+      <tr><th>TIME</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th class="we">SAT</th><th class="we">SUN</th></tr>
+      <tr><td>08:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>10:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr class="brk"><td>12:00</td><td class="span" colspan="7"><svg style="color:var(--rust)"><use href="#mug"/></svg>maple tea break<svg style="color:var(--rust)"><use href="#leaf"/></svg></td></tr>
+      <tr><td>13:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>15:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>17:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>19:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>21:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="card alt" style="left:134mm; top:109mm; width:67mm; height:85mm;">
+    <h2><svg style="color:var(--rust)"><use href="#check"/></svg>Task List</h2>
+    <div class="tasks">
+      <div class="hd"></div><div class="hd l">TASK</div><div class="hd">PRIORITY</div><div class="hd">DONE</div>
+      <!-- 9 rows, every row complete -->
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+      <div class="cb"></div><div class="ln"></div><div class="st"><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg><svg style="color:var(--mustard)"><use href="#star"/></svg></div><div class="dn"></div>
+    </div>
+  </div>
+
+  <!-- ===== ROW 3 ===== -->
+  <div class="card" style="left:9mm; top:198mm; width:70mm; height:40mm;">
+    <h2><svg style="color:var(--sage)"><use href="#check"/></svg>Habit Tracker</h2>
+    <div class="habits">
+      <div></div><div class="d">M</div><div class="d">T</div><div class="d">W</div><div class="d">T</div><div class="d">F</div><div class="d">S</div><div class="d">S</div>
+      <div class="h">Read 10 pages</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="h">Revise notes</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="h">Drink water</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="h">Phone away</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="h">Sleep by 11</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+    </div>
+  </div>
+
+  <div class="card alt" style="left:82mm; top:198mm; width:58mm; height:40mm;">
+    <h2><svg style="color:var(--rust)"><use href="#leaf"/></svg>Focus Leaves</h2>
+    <div class="leaves" style="color:var(--rust)">
+      <div><svg><use href="#leaf-o"/></svg><span>1</span></div><div><svg><use href="#leaf-o"/></svg><span>2</span></div><div><svg><use href="#leaf-o"/></svg><span>3</span></div><div><svg><use href="#leaf-o"/></svg><span>4</span></div><div><svg><use href="#leaf-o"/></svg><span>5</span></div>
+      <div><svg><use href="#leaf-o"/></svg><span>6</span></div><div><svg><use href="#leaf-o"/></svg><span>7</span></div><div><svg><use href="#leaf-o"/></svg><span>8</span></div><div><svg><use href="#leaf-o"/></svg><span>9</span></div><div><svg><use href="#leaf-o"/></svg><span>10</span></div>
+    </div>
+    <div class="sub" style="text-align:center; margin-top:1.2mm;">25 min focus · 5 min rest</div>
+  </div>
+
+  <div class="card" style="left:143mm; top:198mm; width:58mm; height:40mm;">
+    <h2><svg style="color:var(--mustard)"><use href="#smile"/></svg>Mood of the Week</h2>
+    <div class="mood">
+      <svg><use href="#face"/></svg><svg><use href="#face"/></svg><svg><use href="#face"/></svg><svg><use href="#face"/></svg><svg><use href="#face"/></svg><svg><use href="#face"/></svg><svg><use href="#face"/></svg>
+      <div class="d">M</div><div class="d">T</div><div class="d">W</div><div class="d">T</div><div class="d">F</div><div class="d">S</div><div class="d">S</div>
+    </div>
+    <div class="sub" style="text-align:center; margin:1.6mm 0 .8mm;">energy · colour it in</div><div class="mood"><svg viewBox="0 0 14 24" style="width:3.6mm;height:6mm"><rect x="4.5" y="1" width="5" height="2.4" rx=".8" fill="#C9B9A3"/><rect x="1.2" y="3" width="11.6" height="19.8" rx="2.4" fill="#FFFEFB" stroke="#C9B9A3" stroke-width="1.3"/><path d="M3.4 9.4h7.2M3.4 15.6h7.2" stroke="#E6DACB" stroke-width="1"/></svg><svg viewBox="0 0 14 24" style="width:3.6mm;height:6mm"><rect x="4.5" y="1" width="5" height="2.4" rx=".8" fill="#C9B9A3"/><rect x="1.2" y="3" width="11.6" height="19.8" rx="2.4" fill="#FFFEFB" stroke="#C9B9A3" stroke-width="1.3"/><path d="M3.4 9.4h7.2M3.4 15.6h7.2" stroke="#E6DACB" stroke-width="1"/></svg><svg viewBox="0 0 14 24" style="width:3.6mm;height:6mm"><rect x="4.5" y="1" width="5" height="2.4" rx=".8" fill="#C9B9A3"/><rect x="1.2" y="3" width="11.6" height="19.8" rx="2.4" fill="#FFFEFB" stroke="#C9B9A3" stroke-width="1.3"/><path d="M3.4 9.4h7.2M3.4 15.6h7.2" stroke="#E6DACB" stroke-width="1"/></svg><svg viewBox="0 0 14 24" style="width:3.6mm;height:6mm"><rect x="4.5" y="1" width="5" height="2.4" rx=".8" fill="#C9B9A3"/><rect x="1.2" y="3" width="11.6" height="19.8" rx="2.4" fill="#FFFEFB" stroke="#C9B9A3" stroke-width="1.3"/><path d="M3.4 9.4h7.2M3.4 15.6h7.2" stroke="#E6DACB" stroke-width="1"/></svg><svg viewBox="0 0 14 24" style="width:3.6mm;height:6mm"><rect x="4.5" y="1" width="5" height="2.4" rx=".8" fill="#C9B9A3"/><rect x="1.2" y="3" width="11.6" height="19.8" rx="2.4" fill="#FFFEFB" stroke="#C9B9A3" stroke-width="1.3"/><path d="M3.4 9.4h7.2M3.4 15.6h7.2" stroke="#E6DACB" stroke-width="1"/></svg><svg viewBox="0 0 14 24" style="width:3.6mm;height:6mm"><rect x="4.5" y="1" width="5" height="2.4" rx=".8" fill="#C9B9A3"/><rect x="1.2" y="3" width="11.6" height="19.8" rx="2.4" fill="#FFFEFB" stroke="#C9B9A3" stroke-width="1.3"/><path d="M3.4 9.4h7.2M3.4 15.6h7.2" stroke="#E6DACB" stroke-width="1"/></svg><svg viewBox="0 0 14 24" style="width:3.6mm;height:6mm"><rect x="4.5" y="1" width="5" height="2.4" rx=".8" fill="#C9B9A3"/><rect x="1.2" y="3" width="11.6" height="19.8" rx="2.4" fill="#FFFEFB" stroke="#C9B9A3" stroke-width="1.3"/><path d="M3.4 9.4h7.2M3.4 15.6h7.2" stroke="#E6DACB" stroke-width="1"/></svg></div>
+  </div>
+
+  <!-- ===== ROW 4 ===== -->
+  <div class="card alt" style="left:9mm; top:242mm; width:58mm; height:35mm;">
+    <h2><svg style="color:var(--mustard)"><use href="#sparkle"/></svg>Small Win</h2>
+    <div class="hint">This week I'm proud of…</div>
+    <div class="lines"><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  </div>
+
+  <div class="card" style="left:70mm; top:242mm; width:70mm; height:35mm;">
+    <h2><svg style="color:var(--navy)"><use href="#pencil"/></svg>Notes</h2>
+    <div class="dotgrid" style="height:23.5mm;"></div>
+  </div>
+
+  <div class="card alt" style="left:143mm; top:242mm; width:58mm; height:35mm;">
+    <h2><svg style="color:var(--rust)"><use href="#heart"/></svg>Dear Next Week</h2>
+    <div class="hint">Next week, I will…</div>
+    <div class="lines"><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  </div>
+
+  <!-- footer -->
+  <div class="abs footer">
+    <svg viewBox="0 0 700 28" preserveAspectRatio="none"><path d="M0 1 H700 L688 14 L700 27 H0 L12 14 Z" fill="#1F3049"/></svg>
+    <span>small steps · steady pages · a better you</span>
+  </div>
+  <div class="abs sig"><svg style="width:2mm;height:2mm;color:var(--rust);vertical-align:-.1mm;margin-right:1.5mm"><use href="#leaf"/></svg>Little Maple Paper Co.<svg style="width:2mm;height:2mm;color:var(--rust);vertical-align:-.1mm;margin-left:1.5mm"><use href="#leaf"/></svg></div>
+</div>
+</body>
+</html>
