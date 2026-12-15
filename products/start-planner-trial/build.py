@@ -1,17 +1,32 @@
 #!/usr/bin/env python3
 """Start Planner — 1-month trial templates. Currently: Monthly plan (A5, undated grid)."""
 import pathlib
+import re
+import sys
 
 HERE = pathlib.Path(__file__).parent
 PAGES = [('p-monthly', 'แผนรายเดือน', 'Monthly plan')]
 TOTAL = 3
+ART = HERE.parent.parent / 'brand' / 'logo' / 'svg' / 'art'
+CUTE = '--plain' not in sys.argv          # light cute decoration (vector illustrations traced from the ChatGPT art)
+
+
+def art(name, cls=''):
+    """inline a traced SVG (no ids / title / fixed size, so several can sit on one page and scale with CSS)"""
+    if not CUTE:
+        return ''
+    s = (ART / f'{name}.svg').read_text()
+    s = re.sub(r'<title>.*?</title>\n?', '', s)
+    s = re.sub(r' id="\w+"', '', s)
+    s = re.sub(r' (width|height|role|aria-label)="[^"]*"', '', s)
+    return s.replace('<svg ', f'<svg class="art {cls}" aria-hidden="true" ', 1)
 
 
 def page(pid, n, body):
     _, th, en = next(p for p in PAGES if p[0] == pid)
     nav = ''.join(f'<a{" class=on" if p[0] == pid else ""} href="#{p[0]}">{p[1]}</a>' for p in PAGES)
     return (f'<section class="page" id="{pid}"><div class="hdr"><div><h1>{th}</h1><div class="en">{en}</div></div>'
-            f'<div class="no">{n:02d} / {TOTAL:02d}</div></div><div class="body">{body}</div>'
+            f'<div class="hr"><div class="no">{n:02d} / {TOTAL:02d}</div>{art("mitten-navy", "h-mitten")}</div></div><div class="body">{body}</div>'
             f'<div class="ftr"><span class="wm">The Mitten Paper Co. · Start Planner</span><nav>{nav}</nav></div></section>')
 
 
@@ -32,7 +47,8 @@ def monthly():
     r1 = ('<div class="mrow"><div class="fld"><span>เดือน</span><span class="ln" style="flex:0 0 26mm"></span>'
           '<span style="margin-left:2mm">พ.ศ.</span><span class="ln" style="flex:0 0 16mm"></span></div>'
           '<div class="mt"><i class="circ"></i> = วันนั้นเริ่มงานหลักทันเวลา — ระบายให้เต็ม</div></div>')
-    theme = '<div class="theme"><span class="k">เรื่องใหญ่ของเดือน:</span><span class="ln" style="flex:1;border:0"></span></div>'
+    theme = ('<div class="theme"><span class="k">เรื่องใหญ่ของเดือน:</span><span class="ln" style="flex:1;border:0"></span>'
+             + art('walking-book-pine', 'h-book') + '</div>')
     days = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.']
     head = ''.join(f'<th>{d}</th>' for d in days)
     row = ''.join(f'<td class="{"we" if i >= 5 else ""}"></td>' for i in range(7))

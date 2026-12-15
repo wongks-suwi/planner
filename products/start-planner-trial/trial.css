@@ -24,3 +24,9 @@ table.cal td::after{content:'';position:absolute;right:1mm;bottom:1mm;width:3.2m
 .rv .rl{height:7mm}
 .row3 .box{padding-bottom:1.4mm}
 .circ{display:inline-block;width:2.8mm;height:2.8mm;border:.28mm solid var(--navy);border-radius:50%;vertical-align:-.5mm;background:var(--card)}
+/* light cute decoration (traced from the ChatGPT art; vector) */
+.hdr .hr{display:flex;align-items:flex-end;gap:2.4mm}
+.hdr .hr .no{padding-bottom:.2mm}
+svg.art{display:block;flex:none;overflow:visible}
+svg.h-mitten{height:11.5mm;width:auto;margin:0 0 -2.2mm}
+.theme svg.h-book{height:9.6mm;width:auto;margin:0 .5mm .35mm 0}
