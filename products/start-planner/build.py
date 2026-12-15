@@ -127,10 +127,10 @@ def goal():
              '<span>ถึง</span><span class="ln" style="flex:0 0 26mm"></span></div>'
              '<div class="mt">เลือกแค่ 3 เป้า — มากกว่านี้คือข้ออ้างใหม่</div></div>')
     contract = ('<div class="box grow" style="display:flex;flex-direction:column">' + strip('สัญญากับตัวเอง', 'Contract') +
-                '<div class="lnrow" style="margin-top:1.4mm"><span class="k">คนที่จะตามงานฉัน:</span><span class="ln"></span></div>'
+                '<div class="lnrow" style="margin-top:1.4mm"><span class="k">ถ้าฉันพลาด 2 วันติด ฉันจะ:</span><span class="ln"></span></div>'
                 '<div class="lnrow"><span class="k">ถ้าไม่ทำ ฉันยอม:</span><span class="ln"></span></div>'
                 '<div class="lnrow"><span class="k">ทุกวันฉันจะลงมือตอน</span><span class="ln" style="flex:0 0 16mm"></span><span class="k">น. ที่</span><span class="ln"></span></div>'
-                '<div class="lnrow"><span class="k">ให้เขาตรวจงานทุก</span><span class="chk2"><span><i class="cb"></i> วัน</span><span><i class="cb"></i> สัปดาห์</span><span><i class="cb"></i> เดือน</span></span></div>'
+                '<div class="lnrow"><span class="k">ฉันจะตรวจตัวเองทุก</span><span class="chk2"><span><i class="cb"></i> วัน</span><span><i class="cb"></i> สัปดาห์</span><span><i class="cb"></i> เดือน</span></span></div>'
                 '<div class="sign" style="margin-top:auto"><div class="fld"><span>ลงชื่อ</span><span class="ln"></span></div>'
                 '<div class="fld"><span>วันที่</span><span class="ln"></span></div></div></div>')
     return dates + card(1) + card(2) + card(3) + contract
