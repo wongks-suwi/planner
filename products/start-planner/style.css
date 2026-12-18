@@ -54,6 +54,8 @@ h1,h2{margin:0;font-weight:inherit}
 .cover{background:var(--navy);color:var(--paper);padding:0}
 .cover .fr{position:absolute;inset:6mm;border:.3mm solid var(--navy2)}
 .cover .top{position:absolute;top:15mm;left:0;right:0;text-align:center;font:500 6.2pt Jost,SarabunT;letter-spacing:.44em;color:var(--peach);text-transform:uppercase}
+.cover .logo{position:absolute;top:10.5mm;left:0;right:0;display:flex;justify-content:center}
+.cover .logo svg{width:52mm;height:auto;display:block}
 .cover .t{position:absolute;top:50mm;left:0;right:0;text-align:center}
 .cover .t h1{font:700 84pt/.9 FrauncesVar;font-variation-settings:'SOFT' 0,'WONK' 0,'opsz' 144;color:var(--paper)}
 .cover .t h1 i{color:var(--redl);font-style:normal}

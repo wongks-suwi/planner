@@ -67,7 +67,7 @@ V1 = dict(file=FR, var={"wght": 520, "opsz": 96, "SOFT": 20, "WONK": 0})      # 
 V2 = W.SPECS["A"]                                                           # brand wordmark (Fraunces Soft, wght 700)
 
 
-def wm(spec, heart, dark, width=380):
+def wm(spec, heart, dark, width=380, tagline=True):
     """same pieces as wordmarks.wordmark(), but spaced like the reference (PAPER CO. and tagline sit closer)"""
     import typeset as T
     ink = W.CREAM if dark else W.NAVY
@@ -86,21 +86,22 @@ def wm(spec, heart, dark, width=380):
     for sgn in (-1, 1):
         x1 = 300 + sgn * (w2 / 2 + 22)
         parts.append('<path d="M%.1f %.1fH%.1f" stroke="%s" stroke-width="1.8" stroke-linecap="round"/>' % (x1, LY - 24 * 0.36, x1 + sgn * 70, acc))
-    d3, w3, _, _ = T.text(W.TAG, {"wght": 400}, "PLAN A BETTER YOU", 14.5, 300, TY, tracking_em=0.36, anchor="middle")
-    parts.append('<path fill="%s" d="%s"/>' % (ink, d3))
-    for sgn in (-1, 1):
-        parts.append('<circle cx="%.1f" cy="%.1f" r="2.3" fill="%s"/>' % (300 + sgn * (w3 / 2 + 20), TY - 5, ink))
+    if tagline:
+        d3, w3, _, _ = T.text(W.TAG, {"wght": 400}, "PLAN A BETTER YOU", 14.5, 300, TY, tracking_em=0.36, anchor="middle")
+        parts.append('<path fill="%s" d="%s"/>' % (ink, d3))
+        for sgn in (-1, 1):
+            parts.append('<circle cx="%.1f" cy="%.1f" r="2.3" fill="%s"/>' % (300 + sgn * (w3 / 2 + 20), TY - 5, ink))
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 262">%s</svg>' % "".join(parts)
 
 
-def compose(kind, dark=False, bg=None):
+def compose(kind, dark=False, bg=None, tagline=True):
     pal = DARK if dark else LIGHT
     s = 330 / 801.0                        # art content is 801 px wide in the reference
     ax, ay = 320 - 420.5 * s, 30 - 18 * s
     art_svg = '<svg x="%.1f" y="%.1f" width="%.1f" height="%.1f" viewBox="0 0 %d %d">%s</svg>' % (ax, ay, CW * s, CH * s, CW, CH, art(pal, kind))
-    word = wm(V1, False, dark) if kind == "v1" else wm(V2, True, dark)
+    word = wm(V1, False, dark, tagline=tagline) if kind == "v1" else wm(V2, True, dark, tagline=tagline)
     word = re.sub(r'^<svg [^>]*?viewBox="0 0 600 262"[^>]*>', '<svg x="20" y="%.1f" width="600" height="262" viewBox="0 0 600 262">' % WORD_Y, word)
-    H = WORD_Y + 196 + 22
+    H = WORD_Y + (196 + 22 if tagline else 160 + 16)
     back = '<rect width="640" height="%.0f" fill="%s"/>' % (H, bg) if bg else ""
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 %.0f" role="img" aria-label="The Mitten Paper Co. – Plan a better you">%s%s%s</svg>'
             % (H, back, art_svg, word))
@@ -114,6 +115,12 @@ if __name__ == "__main__":
         "logo-ref-v1-faithful": compose("v1"),
         "logo-ref-v2-brand": compose("v2"),
         "logo-ref-v2-brand-reversed": compose("v2", True, "#15233E"),
+        # chosen master logo (v1: the reference with the maple leaf kept) -> primary names
+        "logo-primary": compose("v1"),
+        "logo-primary-reversed": compose("v1", True, "#15233E"),
+        "logo-primary-notag": compose("v1", tagline=False),
+        "logo-primary-reversed-notag": compose("v1", True, "#15233E", tagline=False),
+        "logo-primary-reversed-notag-clear": compose("v1", True, None, tagline=False),
     }
     for k, v in out.items():
         open("svg/logo/%s.svg" % k, "w").write(v)

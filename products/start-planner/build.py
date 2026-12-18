@@ -2,6 +2,7 @@
 """Start Planner v0.1 — 5 A5 pages (cover, daily, excuse playbook, excuse log, 90-day contract).
 Tone: blunt, premium, no cartoon art. Style lives in style.css."""
 import pathlib
+import re
 
 HERE = pathlib.Path(__file__).parent
 PAGES = [  # id, nav label, Thai title, English title
@@ -40,9 +41,17 @@ def colgroup(ws):
 
 
 # ---------------------------------------------------------------- cover
+LOGO = HERE.parent.parent / 'brand' / 'logo' / 'svg' / 'logo' / 'logo-primary-reversed-notag-clear.svg'
+
+
+def logo():
+    """master logo, reversed (cream line-art) for the navy cover, inlined so the PDF keeps it as vector"""
+    return re.sub(r'^<svg xmlns="[^"]*"', '<svg', LOGO.read_text(), count=1)
+
+
 def cover():
     return ('<section class="page cover" id="p-cover"><div class="fr"></div>'
-            '<div class="top">The Mitten Paper Co.</div>'
+            f'<div class="logo">{logo()}</div>'
             '<div class="t"><h1>Start<i>.</i></h1><div class="sub">PLANNER</div>'
             '<div class="th">เริ่มก่อน ค่อยพร้อมทีหลัง</div>'
             '<div class="th2">สำหรับคนที่รู้ว่าต้องทำ แต่ยังไม่ได้ทำ</div></div>'
