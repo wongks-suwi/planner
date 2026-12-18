@@ -1,0 +1,30 @@
+/* Memo pad: To-do. Print-friendly: white page, no background fills; navy / red / pine ink only. */
+:root{--bgnote:#fff}
+body{background:#fff;margin:0}
+.sheet{display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 148.5mm;width:210mm;height:297mm;background:#fff}
+.cell{position:relative;width:105mm;height:148.5mm}
+.cell .note{position:absolute;left:4mm;top:4.25mm;width:97mm;height:140mm;border:.25mm dashed #b9ab96;padding:6mm 6.5mm 4.6mm}
+body.solo .note{width:105mm;height:148.5mm;padding:7.5mm 8.5mm 5.4mm;border:0;position:relative}
+.note{display:flex;flex-direction:column;gap:3mm;background:var(--bgnote);overflow:hidden}
+.note>*{flex:none}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.4mm solid var(--navy);padding-bottom:1.6mm;height:15mm}
+.hd h1{font:600 17pt/1 SarabunT}
+.hd .en{font:500 5.6pt Jost,SarabunT;letter-spacing:.3em;text-transform:uppercase;color:var(--red);margin-top:1.4mm}
+svg.art{display:block;overflow:visible;flex:none}
+svg.mit{height:13mm;width:auto;margin:0 0 -2.2mm}
+.row{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm}
+.row .fld .ln{height:4.6mm}
+.note .box{background:var(--bgnote)}
+.note .box>.rl{height:25mm;margin:0 3mm 1.2mm}
+.note .lnrow{height:8mm;padding:0}
+.note .lnrow .k{font:600 7.6pt SarabunT}
+.more .q{font:600 7.6pt SarabunT;color:var(--red);margin-bottom:.2mm}
+.more .cr{height:8mm;padding:0;gap:2.4mm;align-items:flex-end}
+.more .cr .cb{margin-bottom:1.3mm}
+.more .cr .ln{align-self:stretch}
+.done{display:flex;align-items:center;gap:5mm;font:400 7.6pt SarabunT;padding-top:.6mm}
+.done .k{font-weight:600;color:var(--red)}
+.done span{display:inline-flex;align-items:center;gap:1.6mm}
+.ft{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:1.4mm}
+svg.gar{width:62mm;height:auto}
+.ft .wm{font:600 5.6pt FrauncesVar;font-variation-settings:'SOFT' 0,'WONK' 0,'opsz' 14;color:var(--mute);letter-spacing:.02em}
