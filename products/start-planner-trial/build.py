@@ -5,8 +5,8 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).parent
-PAGES = [('p-monthly', 'แผนรายเดือน', 'Monthly plan')]
-TOTAL = 3
+PAGES = [('p-monthly', 'แผนรายเดือน', 'Monthly plan'), ('p-debt', 'แผนที่หนี้', 'Debt map'), ('p-weekly', 'แผนรายสัปดาห์', 'Weekly plan')]
+TOTAL = 4
 ART = HERE.parent.parent / 'brand' / 'logo' / 'svg' / 'art'
 CUTE = '--plain' not in sys.argv          # light cute decoration (vector illustrations traced from the ChatGPT art)
 
@@ -72,9 +72,55 @@ def monthly():
     return r1 + theme + cal + focus + f'<div class="row3">{dl}{sc}</div>' + rv
 
 
+def debt():
+    intro = ('<div class="intro">สิ่งที่น่ากลัวที่สุดคือหนี้ที่ <b>ไม่รู้ตัวเลข</b> — จดให้ครบทุกก้อนก่อน แล้วค่อยจัดลำดับ</div>')
+    top = ('<div class="mrow"><div class="fld"><span>จดเมื่อ</span><span class="ln" style="flex:0 0 24mm"></span></div>'
+           '<div class="fld"><span>หนี้รวมตอนเริ่ม ฿</span><span class="ln" style="flex:0 0 30mm"></span></div></div>')
+    th = ''.join(f'<th>{t}</th>' for t in ['ปลดที่', 'หนี้อะไร', 'ยอดคงเหลือ ฿', 'ดอก %/ปี', 'ขั้นต่ำ/งวด ฿', 'ครบกำหนด'])
+    rows = ''.join('<tr>' + '<td class="c"></td>' + '<td></td>' * 5 + '</tr>' for _ in range(6))
+    tbl = f'<table class="g" style="--rh:9mm">{colgroup([11, 37, 22, 14, 24, 20])}<thead><tr>{th}</tr></thead><tbody>{rows}</tbody></table>'
+    rules = ('<div class="box">' + strip('กติกาปลดหนี้', 'Rules') +
+             '<ol class="rules"><li><b>จ่ายขั้นต่ำให้ครบทุกก้อน ตรงวัน</b> — ไม่พลาดแม้งวดเดียว</li>'
+             '<li><b>เงินที่เหลือ ทุ่มให้ก้อนที่ดอกแพงที่สุดก่อน</b> (มักเป็นบัตรเครดิต)</li>'
+             '<li><b>ปิดก้อนไหนได้ เอาค่างวดก้อนนั้นไปทบก้อนถัดไป</b></li></ol></div>')
+    cells = ''.join(f'<div><i class="circ big"></i><b>{(i + 1) * 10}%</b><span class="ln"></span></div>' for i in range(10))
+    ladder = ('<div class="box">' + strip('บันไดปลดหนี้ 10 ขั้น', 'Debt ladder') +
+              f'<div class="lad">{cells}</div>'
+              '<div class="mt" style="padding:0 3mm 1.6mm">ระบายวงกลมทุกครั้งที่หนี้ลดอีก 10% ของยอดตอนเริ่ม · เส้นใต้วงกลม = วันที่ทำได้</div></div>')
+    res = ('<div class="box">' + strip('ผลเดือนนี้', 'This month') +
+           '<div class="res"><div class="fld"><span>ต้นเดือน ฿</span><span class="ln"></span></div>'
+           '<div class="fld"><span>จ่ายไป ฿</span><span class="ln"></span></div>'
+           '<div class="fld"><span>เหลือ ฿</span><span class="ln"></span></div></div></div>')
+    ban = ('<div class="box ban"><div class="fld"><span class="r">ข้อห้ามของฉัน:</span><span>ไม่ก่อหนี้ใหม่ ยกเว้น</span><span class="ln"></span></div>'
+           '<div class="fld"><span class="r">ถ้าอยากรูดบัตร:</span><span>ฉันจะรอ 24 ชม. แล้วถามตัวเองว่า</span><span class="ln"></span></div></div>')
+    return intro + top + tbl + rules + ladder + res + ban
+
+
+def weekly():
+    r1 = ('<div class="mrow"><div class="fld"><span>สัปดาห์ที่</span><span class="ln" style="flex:0 0 12mm"></span>'
+          '<span style="margin-left:2mm">วันที่</span><span class="ln" style="flex:0 0 12mm"></span><span>ถึง</span><span class="ln" style="flex:0 0 12mm"></span></div>'
+          '<div class="mt"><i class="circ"></i> = เริ่มงานหลักทันเวลา</div></div>')
+    theme = '<div class="theme"><span class="k">เรื่องหลักของสัปดาห์:</span><span class="ln" style="flex:1;border:0"></span></div>'
+    th = ''.join(f'<th>{t}</th>' for t in ['วัน', 'งานหลัก 1 อย่าง', 'เริ่มทัน', 'ขยับ 10 นาที', 'เงินเข้า ฿', 'เงินออก ฿'])
+    days = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.']
+    rows = ''.join(f'<tr class="{"we" if i >= 5 else ""}"><td class="c"><b>{d}</b></td><td></td><td class="c"><i class="circ big"></i></td>'
+                   f'<td class="c"><i class="cb"></i></td><td></td><td></td></tr>' for i, d in enumerate(days))
+    foot = '<tr class="tot"><td colspan="4" class="r">รวมสัปดาห์นี้</td><td></td><td></td></tr>'
+    tbl = f'<table class="g wk" style="--rh:12.4mm">{colgroup([14, 44, 12, 14, 22, 22])}<thead><tr>{th}</tr></thead><tbody>{rows}{foot}</tbody></table>'
+    money = ('<div class="box">' + strip('เงินสัปดาห์นี้', 'Money') + ''.join(
+        f'<div class="sc" style="height:6.6mm"><span class="k">{k}</span><span class="ln" style="flex:1"></span></div>'
+        for k in ['เป้ารายได้ ฿', 'ส่งบ้าน ฿', 'จ่ายหนี้ ฿', 'เก็บออม ฿', 'เหลือ / ขาด ฿']) + '</div>')
+    rev = ('<div class="box">' + strip('ทบทวนวันอาทิตย์', 'Review') +
+           '<div class="sc" style="height:6.6mm"><span class="k">เริ่มทัน</span><span class="ln" style="flex:0 0 8mm"></span><span>/ 7 วัน</span></div>'
+           '<div class="rvq"><div class="q">ทำได้</div>' + rl(1) + '</div>'
+           '<div class="rvq"><div class="q">ข้ออ้างที่ใช้บ่อย</div>' + rl(1) + '</div>'
+           '<div class="rvq"><div class="q">สัปดาห์หน้าปรับ</div>' + rl(1) + '</div></div>')
+    return r1 + theme + tbl + f'<div class="row3">{money}{rev}</div>'
+
+
 html = ('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<title>The Mitten Paper Co. — Start Planner (1-month trial)</title>'
         '<link rel="stylesheet" href="../start-planner/style.css"><link rel="stylesheet" href="trial.css"></head><body>'
-        + page('p-monthly', 1, monthly()) + '</body></html>')
+        + page('p-monthly', 1, monthly()) + page('p-debt', 2, debt()) + page('p-weekly', 3, weekly()) + '</body></html>')
 (HERE / 'index.html').write_text(html, encoding='utf-8')
 print('index.html', len(html), 'bytes')
